@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PNG to SVG Converter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <h1>PNG to SVG Converter</h1>
+        <p class="subtitle">
+          Convert raster images to scalable vector graphics
+        </p>
+      </header>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        <!-- File Upload Section -->
+        <section class="upload-section" id="uploadSection">
+          <div class="upload-area" id="uploadArea">
+            <svg
+              class="upload-icon"
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <h2>Drop your PNG image here</h2>
+            <p>or</p>
+            <button class="btn btn-primary" id="selectFileBtn">
+              Select File
+            </button>
+            <input
+              type="file"
+              id="fileInput"
+              accept="image/png,image/jpeg,image/jpg,image/bmp"
+              hidden
+            />
+            <p class="upload-hint">Supports PNG, JPG, JPEG, BMP</p>
+          </div>
+        </section>
+
+        <!-- Three-Panel Layout (Controls | Preview | Settings) -->
+        <div class="workspace" id="workspace" style="display: none">
+          <!-- Left Panel: Controls -->
+          <aside class="controls-panel">
+            <h2>Conversion Settings</h2>
+
+            <!-- Mode Toggle -->
+            <div class="control-group">
+              <label class="mode-toggle">
+                <span class="mode-label">Conversion Mode</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="modeToggle" />
+                  <span class="toggle-slider"></span>
+                </div>
+                <span class="mode-description" id="modeDescription"
+                  >Direct Mode</span
+                >
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Preset Buttons -->
+            <div class="control-group">
+              <label>Quick Presets</label>
+              <div class="preset-buttons">
+                <button class="btn btn-preset" data-preset="highDetail">
+                  High Detail
+                </button>
+                <button class="btn btn-preset" data-preset="balanced">
+                  Balanced
+                </button>
+                <button class="btn btn-preset" data-preset="simple">
+                  Simple/Logo
+                </button>
+                <button class="btn btn-preset" data-preset="text">
+                  Text/Document
+                </button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Parameter Controls -->
+            <div class="parameters">
+              <h3>Fine-tune Parameters</h3>
+
+              <!-- Threshold -->
+              <div class="control-group">
+                <label for="threshold">
+                  Threshold
+                  <span class="control-value" id="thresholdValue">128</span>
+                </label>
+                <input
+                  type="range"
+                  id="threshold"
+                  min="0"
+                  max="255"
+                  value="128"
+                  step="1"
+                />
+                <p class="control-hint">
+                  Controls black/white separation (0-255)
+                </p>
+              </div>
+
+              <!-- Color Sampling -->
+              <div class="control-group">
+                <label for="colorSampling">
+                  Color Sampling
+                  <span class="control-value" id="colorSamplingValue">2</span>
+                </label>
+                <input
+                  type="range"
+                  id="colorSampling"
+                  min="1"
+                  max="16"
+                  value="2"
+                  step="1"
+                />
+                <p class="control-hint">Number of colors to detect (1-16)</p>
+              </div>
+
+              <!-- Path Precision -->
+              <div class="control-group">
+                <label for="pathPrecision">
+                  Path Precision
+                  <span class="control-value" id="pathPrecisionValue">5</span>
+                </label>
+                <input
+                  type="range"
+                  id="pathPrecision"
+                  min="0"
+                  max="10"
+                  value="5"
+                  step="1"
+                />
+                <p class="control-hint">
+                  Decimal places for coordinates (0-10)
+                </p>
+              </div>
+
+              <!-- Corner Threshold -->
+              <div class="control-group">
+                <label for="cornerThreshold">
+                  Corner Threshold
+                  <span class="control-value" id="cornerThresholdValue"
+                    >60</span
+                  >
+                </label>
+                <input
+                  type="range"
+                  id="cornerThreshold"
+                  min="0"
+                  max="180"
+                  value="60"
+                  step="1"
+                />
+                <p class="control-hint">Angle for corner detection (0-180°)</p>
+              </div>
+
+              <!-- Line Threshold -->
+              <div class="control-group">
+                <label for="lineThreshold">
+                  Line Threshold
+                  <span class="control-value" id="lineThresholdValue">1</span>
+                </label>
+                <input
+                  type="range"
+                  id="lineThreshold"
+                  min="0"
+                  max="2"
+                  value="1"
+                  step="0.1"
+                />
+                <p class="control-hint">Straight line detection (0-2)</p>
+              </div>
+
+              <!-- Blur Radius -->
+              <div class="control-group">
+                <label for="blurRadius">
+                  Blur Radius
+                  <span class="control-value" id="blurRadiusValue">0</span>
+                </label>
+                <input
+                  type="range"
+                  id="blurRadius"
+                  min="0"
+                  max="5"
+                  value="0"
+                  step="1"
+                />
+                <p class="control-hint">Pre-processing blur (0-5)</p>
+              </div>
+
+              <!-- Path Omit -->
+              <div class="control-group">
+                <label for="pathOmit">
+                  Min Path Size
+                  <span class="control-value" id="pathOmitValue">8</span>
+                </label>
+                <input
+                  type="range"
+                  id="pathOmit"
+                  min="0"
+                  max="20"
+                  value="8"
+                  step="1"
+                />
+                <p class="control-hint">Ignore tiny paths (0-20 pixels)</p>
+              </div>
+
+              <!-- Stroke Width -->
+              <div class="control-group">
+                <label for="strokeWidth">
+                  Line Thickness
+                  <span class="control-value" id="strokeWidthValue">0</span>
+                </label>
+                <input
+                  type="range"
+                  id="strokeWidth"
+                  min="-5"
+                  max="5"
+                  value="0"
+                  step="1"
+                />
+                <p class="control-hint">
+                  Adjust line width: Negative = thinner, Positive = thicker (-5
+                  to +5)
+                </p>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+              <button class="btn btn-secondary" id="resetBtn">
+                Reset to Defaults
+              </button>
+              <button class="btn btn-secondary" id="newImageBtn">
+                Load New Image
+              </button>
+            </div>
+          </aside>
+
+          <!-- Center Panel: Preview -->
+          <section class="preview-panel">
+            <div class="preview-header">
+              <h2>Preview</h2>
+              <div class="preview-controls">
+                <button
+                  class="btn btn-icon"
+                  id="zoomOutBtn"
+                  title="Zoom Out (-)"
+                  aria-label="Zoom out"
+                >
+                  −
+                </button>
+                <span
+                  class="zoom-level"
+                  id="zoomLevel"
+                  title="Current zoom level"
+                  aria-live="polite"
+                  >100%</span
+                >
+                <button
+                  class="btn btn-icon"
+                  id="zoomInBtn"
+                  title="Zoom In (+)"
+                  aria-label="Zoom in"
+                >
+                  +
+                </button>
+                <button
+                  class="btn btn-icon"
+                  id="resetZoomBtn"
+                  title="Reset Zoom (0)"
+                  aria-label="Reset zoom"
+                >
+                  100%
+                </button>
+                <button
+                  class="btn btn-icon"
+                  id="fitZoomBtn"
+                  title="Fit to Screen"
+                  aria-label="Fit preview to screen"
+                >
+                  Fit
+                </button>
+              </div>
+            </div>
+
+            <div class="preview-container">
+              <!-- Split Screen Preview -->
+              <div class="split-preview">
+                <div class="preview-pane original-pane">
+                  <h3>Original</h3>
+                  <div class="preview-content" id="originalPreview">
+                    <canvas id="originalCanvas"></canvas>
+                  </div>
+                </div>
+                <div class="preview-divider" id="previewDivider"></div>
+                <div class="preview-pane svg-pane">
+                  <h3>SVG Result</h3>
+                  <div class="preview-content" id="svgPreview">
+                    <div id="svgContainer"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Processing Status -->
+            <div class="status-bar" id="statusBar">
+              <span class="status-text" id="statusText">Ready</span>
+              <div class="progress-bar" id="progressBar" style="display: none">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Panel: Settings & Info -->
+          <aside class="info-panel">
+            <h2>Information</h2>
+
+            <!-- Image Info -->
+            <div class="info-section">
+              <h3>Image Details</h3>
+              <div class="info-item">
+                <span class="info-label">Filename:</span>
+                <span class="info-value" id="infoFilename">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Dimensions:</span>
+                <span class="info-value" id="infoDimensions">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">File Size:</span>
+                <span class="info-value" id="infoFileSize">-</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- SVG Info -->
+            <div class="info-section">
+              <h3>SVG Output</h3>
+              <div class="info-item">
+                <span class="info-label">Paths:</span>
+                <span class="info-value" id="infoPathCount">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Colors:</span>
+                <span class="info-value" id="infoColorCount">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">SVG Size:</span>
+                <span class="info-value" id="infoSvgSize">-</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Download Section -->
+            <div class="download-section">
+              <button
+                class="btn btn-success btn-large"
+                id="downloadBtn"
+                disabled
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download SVG
+              </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Tips Section -->
+            <div class="info-section tips-section">
+              <h3>Tips</h3>
+              <ul class="tips-list">
+                <li>
+                  Use <strong>High Detail</strong> for complex images with
+                  gradients
+                </li>
+                <li>
+                  Use <strong>Simple/Logo</strong> for clean, flat designs
+                </li>
+                <li>
+                  Adjust <strong>Threshold</strong> for better edge detection
+                </li>
+                <li>
+                  Lower <strong>Color Sampling</strong> for simpler output
+                </li>
+                <li>Try <strong>Two-Step Mode</strong> for better control</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p>
+          Powered by
+          <a
+            href="https://github.com/jankovicsandras/imagetracerjs"
+            target="_blank"
+            >ImageTracerJS</a
+          >
+        </p>
+      </footer>
+    </div>
+
+    <!-- Include ImageTracerJS from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"></script>
+
+    <!-- Application JavaScript -->
+    <script src="app.js"></script>
+  </body>
+</html>

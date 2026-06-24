@@ -1,0 +1,8 @@
+threshold 255
+Color sampling 16
+path precision 10
+Corner threshold 0
+line threshold 0.3
+blur radius 0
+min path size 2
+line thickness 0
